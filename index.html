@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ฝึกสมองใส</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf6ee;--card:#fff;--ink:#2b2a33;--mut:#6b6877;--ac:#2f6f5e;--acs:#dcefe8;--line:#e6dfd2;--ok:#2e8b57;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16181b;--card:#22262b;--ink:#f1efe9;--mut:#a9a8b3;--ac:#5fc4a5;--acs:#1f3a33;--line:#363b42;--ok:#4cc27f;--bad:#ef6a5b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#16181b;--card:#22262b;--ink:#f1efe9;--mut:#a9a8b3;--ac:#5fc4a5;--acs:#1f3a33;--line:#363b42;--ok:#4cc27f;--bad:#ef6a5b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Thai',system-ui,sans-serif;font-size:20px;line-height:1.5}
+#app{max-width:820px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.15rem;margin:1em 0 .4em}
+.sub{color:var(--mut);margin:0 0 12px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stats b{display:block;font-size:1.6rem;color:var(--ac)}.stats span{font-size:.8rem;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.seg button{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.g{display:flex;gap:14px;align-items:center;text-align:left;min-height:96px;padding:14px;border-radius:20px;border:2px solid var(--line);background:var(--card)}
+.g:active{background:var(--acs)}.g .i{font-size:2.6rem}.g b{display:block}.g small{color:var(--mut);display:block;line-height:1.3}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.sm{min-height:52px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.hud{display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px;color:var(--ac)}
+.msg{text-align:center;font-size:1.2rem;min-height:2em;margin:6px 0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card,.num{aspect-ratio:1;border-radius:16px;border:2px solid var(--line);background:var(--acs);font-size:clamp(28px,9vw,52px);display:flex;align-items:center;justify-content:center;padding:0}
+.card.open{background:var(--card)}.card.ok{border-color:var(--ok);opacity:.55}
+.num{background:var(--card);font-weight:700;font-size:clamp(24px,8vw,44px)}
+.num.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;gap:14px;max-width:460px;margin:12px auto}
+.pad button{aspect-ratio:1.2;border-radius:22px;border:0;opacity:.5;transition:.15s}
+.pad button.on{opacity:1;transform:scale(1.05);box-shadow:0 0 0 6px rgba(255,255,255,.7)}
+.q{font-size:clamp(40px,12vw,72px);font-weight:700;text-align:center;margin:18px 0;min-height:1.3em}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans button{min-height:76px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-size:1.5rem;font-weight:700}
+.ans button.r{background:var(--ok);color:#fff;border-color:var(--ok)}.ans button.w{background:var(--bad);color:#fff;border-color:var(--bad)}
+.res{text-align:center}.res .st{font-size:3rem;letter-spacing:6px}.res .sc{font-size:3rem;font-weight:700;color:var(--ac)}
+.big{display:block;width:100%;min-height:68px;margin-top:12px;border-radius:18px;border:0;background:var(--ac);color:#fff;font-weight:700;font-size:1.2rem}
+.big.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),rnd=n=>Math.floor(Math.random()*n);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let T=[];const later=(f,ms)=>{const id=setTimeout(f,ms);T.push(id);return id};
+const clearT=()=>{T.forEach(clearTimeout);T=[]};
+const DN=['ง่าย','ปานกลาง','ท้าทาย'];let diff=0,sess=0;
+const day=()=>new Date().toLocaleDateString('en-CA');
+function load(){try{return JSON.parse(localStorage.getItem('bt1'))||{}}catch(e){return{}}}
+function save(s){try{localStorage.setItem('bt1',JSON.stringify(s))}catch(e){}}
+function streak(s){let n=0,d=new Date();const days=s.days||{};if(!days[d.toLocaleDateString('en-CA')])d.setDate(d.getDate()-1);
+ while(days[d.toLocaleDateString('en-CA')]){n++;d.setDate(d.getDate()-1)}return n}
+
+const G=[
+{id:'match',n:'จับคู่ภาพ',i:'🃏',d:'ฝึกความจำ จำตำแหน่งภาพ',f:match},
+{id:'seq',n:'จำลำดับสี',i:'🎨',d:'ดูลำดับแล้วกดตามให้ถูก',f:seq},
+{id:'math',n:'คิดเลขเร็ว',i:'🔢',d:'บวก ลบ คูณ หาร ในใจ',f:math},
+{id:'trail',n:'เรียงตัวเลข',i:'👆',d:'กดเลขตามลำดับ 1, 2, 3...',f:trail},
+{id:'stroop',n:'สีหลอกตา',i:'🌈',d:'ตอบสีของตัวอักษร ไม่ใช่คำที่อ่าน',f:stroop}];
+
+function home(){clearT();const s=load(),t=(s.days||{})[day()]||{n:0,s:0};
+$('#app').innerHTML=`<h1>🧠 ฝึกสมองใส</h1><p class=sub>เล่นวันละนิด ฝึกสมองให้แข็งแรง เล่นได้ทั้งวัน</p>
+<div class="box stats"><div><b>${t.n}</b><span>เกมที่เล่นวันนี้</span></div><div><b>${t.s}</b><span>คะแนนวันนี้</span></div><div><b>${streak(s)}</b><span>วันติดต่อกัน</span></div></div>
+<h2>เลือกระดับความยาก</h2><div class=seg>${DN.map((x,i)=>`<button class="${i==diff?'on':''}" data-d=${i}>${x}</button>`).join('')}</div>
+<h2>เลือกเกม</h2><div class=games>${G.map((g,i)=>`<button class=g data-g=${i}><span class=i>${g.i}</span><span><b>${g.n}</b><small>${g.d}</small><small>คะแนนสูงสุด: ${(s.best||{})[g.id+diff]||0}</small></span></button>`).join('')}</div>`;
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=+b.dataset.d;home()});
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>play(G[+b.dataset.g]))}
+
+function play(g){clearT();let score=0;
+$('#app').innerHTML=`<div class=bar><button class=sm id=bk>← กลับ</button><b>${g.i} ${g.n} (${DN[diff]})</b></div><div class=hud><span id=sc>คะแนน 0</span><span id=inf></span></div><div id=st></div>`;
+$('#bk').onclick=home;
+const c={el:$('#st'),d:diff,later,add(n){score+=n;$('#sc').textContent='คะแนน '+score},info(t){$('#inf').textContent=t},end(max){finish(g,score,max)}};g.f(c)}
+
+function finish(g,score,max){clearT();sess++;const s=load();s.best=s.best||{};const k=g.id+diff;const nb=score>(s.best[k]||0);if(nb)s.best[k]=score;
+s.days=s.days||{};const dd=s.days[day()]||{n:0,s:0};dd.n++;dd.s+=score;s.days[day()]=dd;save(s);
+const r=score/max,n=r>=.75?3:r>=.45?2:1;
+$('#app').innerHTML=`<div class="box res"><h1>${n==3?'เยี่ยมมาก! 🎉':n==2?'ดีมากค่ะ 👏':'สู้ต่อไปนะ 💪'}</h1><div class=st>${'⭐'.repeat(n)}${'☆'.repeat(3-n)}</div><div class=sc>${score}</div><p class=sub>คะแนนที่ได้${nb?' · 🏆 สถิติใหม่!':''}</p>
+${sess%4==0?'<p>☕ เล่นมาสักพักแล้ว พักสายตา ดื่มน้ำสักครู่นะคะ</p>':''}
+<button class=big id=again>เล่นอีกครั้ง</button><button class="big alt" id=hm>เลือกเกมอื่น</button></div>`;
+$('#again').onclick=()=>play(g);$('#hm').onclick=home}
+
+function match(c){const E=['🍎','🍌','🍇','🍓','🍊','🌸','🐶','🐱','🐟','🚗','⭐','🏠'],R=3,b0=[4,6,8][c.d];let r=0;
+(function round(){const p=b0+r*2,cs=sh(sh(E).slice(0,p).flatMap(x=>[x,x]));let op=[],lock=false,done=0,st=0;
+c.info('รอบ '+(r+1)+'/'+R);
+c.el.innerHTML='<div class=grid4>'+cs.map(()=>'<button class=card>❓</button>').join('')+'</div>';
+const B=[...c.el.querySelectorAll('.card')];
+B.forEach((b,i)=>b.onclick=()=>{if(lock||b.classList.contains('open'))return;b.classList.add('open');b.textContent=cs[i];op.push(i);
+if(op.length<2)return;const[a,d]=op;op=[];
+if(cs[a]==cs[d]){st++;done++;c.add(10+st*2);B[a].classList.add('ok');B[d].classList.add('ok');
+if(done==p){c.add(20);r++;c.later(()=>r<R?round():c.end((3*b0+6)*14+60),900)}}
+else{st=0;lock=true;c.later(()=>{[a,d].forEach(k=>{B[k].classList.remove('open');B[k].textContent='❓'});lock=false},900)}})})()}
+
+function seq(c){const n=[4,4,6][c.d],col=['#d64545','#2f7fd6','#d98a1f','#2e9e5b','#8e5bd6','#c2478f'],sp=[800,620,480][c.d];
+let s=[],lives=3,inp=0,busy=true;
+c.el.innerHTML=`<p class=msg id=m></p><div class=pad style="grid-template-columns:repeat(${n==6?3:2},1fr)">${col.slice(0,n).map((x,i)=>`<button style="background:${x}" data-i=${i}></button>`).join('')}</div>`;
+const B=[...c.el.querySelectorAll('.pad button')],M=$('#m'),hud=()=>c.info('❤️'.repeat(lives)+' ยาว '+s.length);
+const fl=(i,ms)=>{B[i].classList.add('on');c.later(()=>B[i].classList.remove('on'),ms)};
+function show(){busy=true;inp=0;M.textContent='👀 ดูลำดับให้ดี...';hud();
+s.forEach((x,k)=>c.later(()=>fl(x,sp*.6),800+k*sp));
+c.later(()=>{busy=false;M.textContent='👆 ถึงตาคุณ'},800+s.length*sp)}
+function next(){s.push(rnd(n));show()}
+for(let k=0;k<[2,3,4][c.d]-1;k++)s.push(rnd(n));
+c.later(next,400);
+B.forEach((b,i)=>b.onclick=()=>{if(busy)return;fl(i,200);
+if(s[inp]==i){inp++;if(inp==s.length){c.add(10*s.length);busy=true;M.textContent='ถูกต้อง! 🎉';c.later(next,1000)}}
+else{lives--;busy=true;hud();M.textContent='ไม่เป็นไร ลองดูใหม่นะ';c.later(lives?show:()=>c.end(300),1300)}})}
+
+function math(c){const N=10;let i=0,t0;const ops=[['+','−'],['+','−','×'],['+','−','×','÷']][c.d];
+(function q(){c.info('ข้อ '+(i+1)+'/'+N);const k=1+i/N,m=Math.round([10,25,50][c.d]*k),o=ops[rnd(ops.length)];let a,b,ans;
+if(o=='+'){a=1+rnd(m);b=1+rnd(m);ans=a+b}
+else if(o=='−'){a=2+rnd(m);b=1+rnd(a-1);ans=a-b}
+else if(o=='×'){a=2+rnd(c.d==1?7:10);b=2+rnd(c.d==1?7:12);ans=a*b}
+else{b=2+rnd(9);ans=2+rnd(10);a=b*ans}
+const ch=new Set([ans]);while(ch.size<4){const v=ans+rnd(11)-5;if(v>=0)ch.add(v)}
+c.el.innerHTML=`<div class=q>${a} ${o} ${b} = ?</div><div class=ans>${sh([...ch]).map(v=>`<button>${v}</button>`).join('')}</div>`;t0=Date.now();
+c.el.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>{const ok=+b.textContent==ans;
+c.el.querySelectorAll('.ans button').forEach(x=>{x.onclick=null;if(+x.textContent==ans)x.classList.add('r')});
+if(ok)c.add(10+((Date.now()-t0)<5000?5:0));else b.classList.add('w');
+i++;c.later(()=>i<N?q():c.end(150),900)})})()}
+
+function trail(c){const R=3;let r=0,tot=0;
+(function round(){const N=[8,12,16][c.d]+r*4;let nx=1,t0=Date.now();c.info('รอบ '+(r+1)+'/'+R);
+c.el.innerHTML=`<p class=msg id=m>กดเลข 1 ก่อน</p><div class=grid4>${sh([...Array(N).keys()].map(x=>x+1)).map(v=>`<button class=num>${v}</button>`).join('')}</div>`;
+c.el.querySelectorAll('.num').forEach(b=>b.onclick=()=>{const v=+b.textContent;
+if(v!=nx){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
+b.classList.add('done');nx++;
+if(nx>N){const sec=(Date.now()-t0)/1000,pts=Math.max(N*3,Math.round(N*10-sec*2));c.add(pts);tot+=N*10;r++;$('#m').textContent='เก่งมาก! ✅';c.later(()=>r<R?round():c.end(tot),1000)}
+else $('#m').textContent='ต่อไปคือเลข '+nx})})()}
+
+function stroop(c){const C=[['แดง','#d64545'],['น้ำเงิน','#2f7fd6'],['เขียว','#2e9e5b'],['ส้ม','#e07a1f'],['ม่วง','#8e5bd6']],k=c.d==2?5:4,N=12,lim=[0,7000,4500][c.d];let i=0;
+(function q(){c.info('ข้อ '+(i+1)+'/'+N);const ink=rnd(k);let w=ink;
+if(c.d==0?rnd(10)>=6:rnd(10)<8){do w=rnd(k);while(w==ink)}
+c.el.innerHTML=`<p class=msg>ตอบ "สีของตัวอักษร"</p><div class=q style="color:${C[ink][1]}">${C[w][0]}</div><div class=ans>${C.slice(0,k).map((x,j)=>`<button data-j=${j}>${x[0]}</button>`).join('')}</div>`;
+const t0=Date.now();let done=false,tm;
+const fin=(j,btn)=>{if(done)return;done=true;clearTimeout(tm);
+c.el.querySelectorAll('.ans button').forEach(x=>{if(+x.dataset.j==ink)x.classList.add('r')});
+if(j==ink)c.add(10+((Date.now()-t0)<2500?5:0));else if(btn)btn.classList.add('w');
+i++;c.later(()=>i<N?q():c.end(N*13),900)};
+c.el.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>fin(+b.dataset.j,b));
+if(lim)tm=c.later(()=>fin(-1),lim)})()}
+
+home();
+</script>
+</body>
+</html>
